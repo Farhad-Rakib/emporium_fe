@@ -1,0 +1,181 @@
+import { lazy, Suspense, useState } from 'react';
+import { Download, TrendingUp, DollarSign, Users, ShoppingCart } from 'lucide-react';
+import { Loader } from '../../../components/ui/Loader/Loader';
+
+const RevenueExpensesChart = lazy(() =>
+  import('../components/RevenueExpensesChart').then((m) => ({
+    default: m.RevenueExpensesChart,
+  }))
+);
+
+const CategoryPieChart = lazy(() =>
+  import('../components/CategoryPieChart').then((m) => ({
+    default: m.CategoryPieChart,
+  }))
+);
+
+const WeeklyTrafficChart = lazy(() =>
+  import('../components/WeeklyTrafficChart').then((m) => ({
+    default: m.WeeklyTrafficChart,
+  }))
+);
+
+const ProfitTrendChart = lazy(() =>
+  import('../components/ProfitTrendChart').then((m) => ({
+    default: m.ProfitTrendChart,
+  }))
+);
+
+const monthlyRevenue = [
+  { month: 'Jan', revenue: 42000, expenses: 28000, profit: 14000 },
+  { month: 'Feb', revenue: 38000, expenses: 25000, profit: 13000 },
+  { month: 'Mar', revenue: 51000, expenses: 30000, profit: 21000 },
+  { month: 'Apr', revenue: 47000, expenses: 27000, profit: 20000 },
+  { month: 'May', revenue: 55000, expenses: 32000, profit: 23000 },
+  { month: 'Jun', revenue: 59000, expenses: 31000, profit: 28000 },
+  { month: 'Jul', revenue: 63000, expenses: 33000, profit: 30000 },
+  { month: 'Aug', revenue: 58000, expenses: 29000, profit: 29000 },
+  { month: 'Sep', revenue: 61000, expenses: 34000, profit: 27000 },
+  { month: 'Oct', revenue: 67000, expenses: 36000, profit: 31000 },
+  { month: 'Nov', revenue: 72000, expenses: 38000, profit: 34000 },
+  { month: 'Dec', revenue: 78000, expenses: 40000, profit: 38000 },
+];
+
+const categoryData = [
+  { name: 'Electronics', value: 35, color: '#3b82f6' },
+  { name: 'Clothing', value: 25, color: '#10b981' },
+  { name: 'Food & Drink', value: 20, color: '#f59e0b' },
+  { name: 'Home & Garden', value: 12, color: '#ef4444' },
+  { name: 'Other', value: 8, color: '#6b7280' },
+];
+
+const weeklyTraffic = [
+  { day: 'Mon', visitors: 1200, pageViews: 3400 },
+  { day: 'Tue', visitors: 1400, pageViews: 3900 },
+  { day: 'Wed', visitors: 1800, pageViews: 4800 },
+  { day: 'Thu', visitors: 1600, pageViews: 4200 },
+  { day: 'Fri', visitors: 2100, pageViews: 5600 },
+  { day: 'Sat', visitors: 900, pageViews: 2100 },
+  { day: 'Sun', visitors: 700, pageViews: 1600 },
+];
+
+const topProducts = [
+  { name: 'Wireless Headphones', sales: 1234, revenue: '$61,700', growth: '+12.5%' },
+  { name: 'Smart Watch Pro', sales: 987, revenue: '$49,350', growth: '+8.3%' },
+  { name: 'Laptop Stand', sales: 876, revenue: '$26,280', growth: '+15.1%' },
+  { name: 'USB-C Hub', sales: 654, revenue: '$19,620', growth: '-2.4%' },
+  { name: 'Mechanical Keyboard', sales: 543, revenue: '$43,440', growth: '+6.7%' },
+];
+
+const summaryCards = [
+  { label: 'Total Revenue', value: '$691,000', change: '+14.2%', icon: DollarSign, color: 'bg-blue-500' },
+  { label: 'Total Orders', value: '8,456', change: '+9.1%', icon: ShoppingCart, color: 'bg-emerald-500' },
+  { label: 'New Customers', value: '2,341', change: '+22.5%', icon: Users, color: 'bg-amber-500' },
+  { label: 'Growth Rate', value: '14.2%', change: '+3.8%', icon: TrendingUp, color: 'bg-rose-500' },
+];
+
+export const ReportsPage: React.FC = () => {
+  const [period, setPeriod] = useState<'monthly' | 'quarterly' | 'yearly'>('monthly');
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Reports</h1>
+          <p className="text-gray-500 dark:text-gray-400 text-sm mt-1">Analytics and business intelligence</p>
+        </div>
+        <div className="flex items-center gap-3">
+          <div className="flex bg-gray-100 dark:bg-gray-800 rounded-lg p-0.5">
+            {(['monthly', 'quarterly', 'yearly'] as const).map((p) => (
+              <button
+                key={p}
+                onClick={() => setPeriod(p)}
+                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors capitalize ${
+                  period === p
+                    ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm'
+                    : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300'
+                }`}
+              >
+                {p}
+              </button>
+            ))}
+          </div>
+          <button className="flex items-center gap-2 px-3 py-2 text-sm border border-gray-200 dark:border-gray-700 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+            <Download className="w-4 h-4" /> Export
+          </button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {summaryCards.map((card) => {
+          const Icon = card.icon;
+          const isPositive = card.change.startsWith('+');
+          return (
+            <div key={card.label} className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5">
+              <div className="flex items-center justify-between mb-3">
+                <div className={`w-10 h-10 ${card.color} rounded-lg flex items-center justify-center`}>
+                  <Icon className="w-5 h-5 text-white" />
+                </div>
+                <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${isPositive ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400' : 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'}`}>
+                  {card.change}
+                </span>
+              </div>
+              <p className="text-2xl font-bold text-gray-900 dark:text-white">{card.value}</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{card.label}</p>
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <Suspense fallback={<Loader text="Loading chart..." />}>
+          <RevenueExpensesChart data={monthlyRevenue} />
+        </Suspense>
+
+        <Suspense fallback={<Loader text="Loading chart..." />}>
+          <CategoryPieChart data={categoryData} />
+        </Suspense>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <Suspense fallback={<Loader text="Loading chart..." />}>
+          <WeeklyTrafficChart data={weeklyTraffic} />
+        </Suspense>
+
+        <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5">
+          <h3 className="text-base font-semibold text-gray-900 dark:text-white mb-4">Top Products</h3>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-gray-200 dark:border-gray-700">
+                  <th className="pb-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Product</th>
+                  <th className="pb-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Sales</th>
+                  <th className="pb-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Revenue</th>
+                  <th className="pb-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Growth</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100 dark:divide-gray-700/50">
+                {topProducts.map((product) => (
+                  <tr key={product.name} className="hover:bg-gray-50 dark:hover:bg-gray-700/30 transition-colors">
+                    <td className="py-3 text-gray-900 dark:text-white font-medium">{product.name}</td>
+                    <td className="py-3 text-right text-gray-600 dark:text-gray-400">{product.sales.toLocaleString()}</td>
+                    <td className="py-3 text-right text-gray-900 dark:text-white font-medium">{product.revenue}</td>
+                    <td className="py-3 text-right">
+                      <span className={`text-xs font-semibold ${product.growth.startsWith('+') ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>
+                        {product.growth}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <Suspense fallback={<Loader text="Loading chart..." />}>
+        <ProfitTrendChart data={monthlyRevenue} />
+      </Suspense>
+    </div>
+  );
+};
